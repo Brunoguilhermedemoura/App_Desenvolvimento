@@ -53,7 +53,6 @@ export const TaskDetailsScreen: React.FC = () => {
         priority,
       });
 
-      // Atualizar estado local
       const updatedTask = { ...task, title: title.trim(), description: description.trim(), priority };
       setTask(updatedTask);
       setIsEditing(false);
@@ -65,31 +64,18 @@ export const TaskDetailsScreen: React.FC = () => {
       setIsLoading(false);
     }
   };
+
   const handleToggleCompletion = async () => {
     if (!task) return;
-  
     try {
       await toggleTaskCompletion(task.id);
-      
       const newCompleted = !task.completed;
       const completedAt = newCompleted ? new Date().toISOString() : null;
-  
       setTask({ ...task, completed: newCompleted, completedAt });
     } catch (error) {
       console.error('Erro ao atualizar status:', error);
     }
   };
-  
-  // const handleToggleCompletion = async () => {
-  //   if (!task) return;
-
-  //   try {
-  //     await toggleTaskCompletion(task.id);
-  //     setTask({ ...task, completed: !task.completed });
-  //   } catch (error) {
-  //     console.error('Erro ao atualizar status:', error);
-  //   }
-  // };
 
   const handleDeleteTask = () => {
     if (!task) return;
@@ -271,13 +257,13 @@ export const TaskDetailsScreen: React.FC = () => {
               </ThemedView>
 
               {task.completedAt && (
-  <ThemedView style={styles.section}>
-    <ThemedText style={styles.sectionLabel}>Finalizada em</ThemedText>
-    <ThemedText style={styles.dateText}>
-      {formatDate(task.completedAt)}
-    </ThemedText>
-  </ThemedView>
-)}
+                <ThemedView style={styles.section}>
+                  <ThemedText style={styles.sectionLabel}>Finalizada em</ThemedText>
+                  <ThemedText style={styles.dateText}>
+                    {formatDate(task.completedAt)}
+                  </ThemedText>
+                </ThemedView>
+              )}
             </>
           )}
         </ThemedView>
@@ -286,7 +272,7 @@ export const TaskDetailsScreen: React.FC = () => {
       {/* Botões de Ação */}
       <ThemedView style={styles.actionButtons}>
         {isEditing ? (
-          <>
+          <ThemedView style={styles.rowButtonsContainer}>
             <ThemedView style={styles.cancelButtonContainer}>
               <Button
                 title="Cancelar"
@@ -305,14 +291,27 @@ export const TaskDetailsScreen: React.FC = () => {
                 fullWidth
               />
             </ThemedView>
-          </>
+          </ThemedView>
         ) : (
-          <Button
-            title="Deletar Tarefa"
-            variant="danger"
-            onPress={handleDeleteTask}
-            fullWidth
-          />
+          <ThemedView style={styles.rowButtonsContainer}>
+            <ThemedView style={styles.deleteButtonContainer}>
+              <Button
+                title="Deletar Tarefa"
+                variant="danger"
+                onPress={handleDeleteTask}
+                fullWidth
+              />
+            </ThemedView>
+
+            <ThemedView style={styles.editButtonContainer}>
+              <Button
+                title="Editar Tarefa"
+                variant="primary"
+                onPress={() => setIsEditing(true)}
+                fullWidth
+              />
+            </ThemedView>
+          </ThemedView>
         )}
       </ThemedView>
     </KeyboardAvoidingView>
@@ -351,7 +350,7 @@ const styles = StyleSheet.create({
   content: {
     flex: 1,
     paddingHorizontal: 20,
-    paddingBottom: 120, // Espaço para os botões
+    paddingBottom: 120,
   },
   statusContainer: {
     paddingVertical: 20,
@@ -421,7 +420,6 @@ const styles = StyleSheet.create({
     color: '#666',
   },
   actionButtons: {
-    flexDirection: 'row',
     padding: 20,
     paddingBottom: 40,
     backgroundColor: '#ffffff',
@@ -432,12 +430,24 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
   },
+  rowButtonsContainer: {
+    flexDirection: 'row',
+    width: '100%',
+  },
   cancelButtonContainer: {
-    width: '40%',
+    flex: 1,
     marginRight: 6,
   },
   saveButtonContainer: {
-    width: '56%',
+    flex: 1,
+    marginLeft: 6,
+  },
+  deleteButtonContainer: {
+    flex: 1,
+    marginRight: 6,
+  },
+  editButtonContainer: {
+    flex: 1,
     marginLeft: 6,
   },
   scrollContent: {
